@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gyártási nyomonkövetés – kattintható prototípus</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --surface:#ffffff; --line:#e3e6ea; --line-strong:#cfd4da;
+    --text:#1c2230; --muted:#6b7280; --accent:#2563eb; --accent-bg:#eaf1fe;
+    --ok:#15803d; --ok-bg:#e7f6ec; --warn:#b45309; --warn-bg:#fdf1df; --danger:#b91c1c; --danger-bg:#fdecec;
+    --sidebar:#141a29; --sidebar-text:#c7cdd9; --sidebar-active:#2563eb;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+  .app{display:flex;min-height:100vh}
+
+  /* Sidebar */
+  .sidebar{width:230px;background:var(--sidebar);color:var(--sidebar-text);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+  .brand{padding:18px 18px 14px;font-weight:600;color:#fff;font-size:16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .rolebox{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .rolebox label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#8a92a3}
+  .rolebox select{width:100%;margin-top:6px;background:#1f2740;color:#fff;border:1px solid #2c3654;border-radius:8px;padding:8px 9px;font-size:13px}
+  nav{padding:10px 10px;flex:1;overflow:auto}
+  nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:14px;cursor:pointer;margin-bottom:2px}
+  nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav a.active{background:var(--sidebar-active);color:#fff}
+  nav a.locked{opacity:.35;cursor:not-allowed}
+  nav a .ic{width:18px;text-align:center}
+  .sidefoot{padding:12px 16px;font-size:12px;color:#7c8496;border-top:1px solid rgba(255,255,255,.08)}
+
+  /* Main */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+  .topbar h1{font-size:18px;font-weight:600}
+  .search{flex:1;max-width:420px;position:relative}
+  .search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line-strong);border-radius:9px;font-size:14px}
+  .search .mag{position:absolute;left:11px;top:9px;color:var(--muted)}
+  .iconbtn{border:1px solid var(--line-strong);background:var(--surface);border-radius:9px;padding:8px 12px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+  .iconbtn:hover{background:var(--bg)}
+  .userchip{display:flex;align-items:center;gap:8px;font-size:13px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px}
+  .content{padding:22px;max-width:1080px;width:100%}
+
+  .demo{background:#fff7e6;border:1px solid #f2d489;color:#92600a;padding:9px 14px;border-radius:9px;font-size:13px;margin-bottom:18px}
+
+  /* Cards & tables */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card .k{font-size:13px;color:var(--muted)}
+  .card .v{font-size:26px;font-weight:600;margin-top:4px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0;margin-bottom:20px;overflow:hidden}
+  .panel h2{font-size:15px;font-weight:600;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .panel .body{padding:16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.3px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  td{padding:11px 14px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  .sub{font-size:12px;color:var(--muted)}
+  .badge{font-size:12px;padding:3px 9px;border-radius:20px;font-weight:500;white-space:nowrap}
+  .b-ok{background:var(--ok-bg);color:var(--ok)} .b-warn{background:var(--warn-bg);color:var(--warn)} .b-danger{background:var(--danger-bg);color:var(--danger)}
+  .b-accent{background:var(--accent-bg);color:var(--accent)} .b-gray{background:#eef0f3;color:#5b626e}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 15px;font-size:14px;cursor:pointer}
+  .btn:hover{filter:brightness(.95)}
+  .btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line-strong)}
+  .btn.sm{padding:5px 11px;font-size:13px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:0}
+  .tab{padding:12px 16px;cursor:pointer;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+  .form input,.form select{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;font-size:14px}
+  .form .full{grid-column:1/-1}
+  .chain{display:flex;flex-direction:column;gap:0}
+  .chain .step{display:flex;gap:12px;align-items:flex-start}
+  .chain .circle{width:34px;height:34px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+  .chain .conn{margin-left:16px;height:18px;border-left:2px solid var(--line-strong)}
+  .chain .st-title{font-weight:500;font-size:14px}
+  .locknote{background:var(--bg);border:1px dashed var(--line-strong);border-radius:9px;padding:14px;color:var(--muted);font-size:14px}
+  .perm-tab{overflow-x:auto}
+  .perm-tab td .badge{display:inline-block}
+
+  @media(max-width:820px){
+    .sidebar{position:fixed;left:-240px;z-index:20;transition:left .2s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+    .sidebar.open{left:0}
+    .menubtn{display:inline-flex!important}
+    .content{padding:16px}
+    .form{grid-template-columns:1fr}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:15}
+    .overlay.show{display:block}
+  }
+  .menubtn{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="dot">◈</span> NyomonKövető</div>
+    <div class="rolebox">
+      <label>Bejelentkezve mint</label>
+      <select id="role" onchange="setRole(this.value)">
+        <option value="admin">Adminisztrátor</option>
+        <option value="beszerzo">Beszerző</option>
+        <option value="gyartas">Gyártásvezető</option>
+        <option value="raktaros">Raktáros</option>
+        <option value="ertekesito">Értékesítő</option>
+        <option value="alvallalkozo">Alvállalkozó</option>
+      </select>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidefoot">Kattintható prototípus · v0.1</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="iconbtn menubtn" onclick="openMenu()">☰</button>
+      <h1 id="pageTitle">Áttekintő</h1>
+      <div class="search"><span class="mag">⌕</span><input id="search" placeholder="Keresés: termék, lot, vonalkód…"></div>
+      <button class="iconbtn" onclick="scan()">▦ Vonalkód / QR</button>
+      <button class="iconbtn" onclick="voice()">🎙 Hang</button>
+      <div class="userchip"><span class="avatar" id="avatar">AD</span></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Szerepkörök és jogosultságok ---------- */
+const PAGES = [
+  {id:"dashboard", label:"Áttekintő", ic:"▤"},
+  {id:"beerkezes", label:"Beérkezés", ic:"⬇"},
+  {id:"gyartas",   label:"Gyártás", ic:"⚙"},
+  {id:"keszlet",   label:"Készlet & visszakövetés", ic:"▦"},
+  {id:"ertekesites",label:"Értékesítés", ic:"⬆"},
+  {id:"jogosultsag",label:"Jogosultságok", ic:"🔑"}
+];
+const ACCESS = {
+  admin:        ["dashboard","beerkezes","gyartas","keszlet","ertekesites","jogosultsag"],
+  beszerzo:     ["dashboard","beerkezes","keszlet"],
+  gyartas:      ["dashboard","gyartas","keszlet"],
+  raktaros:     ["dashboard","keszlet","beerkezes"],
+  ertekesito:   ["dashboard","ertekesites","keszlet"],
+  alvallalkozo: ["gyartas","keszlet"]
+};
+const ROLE_LABEL = {admin:"Adminisztrátor",beszerzo:"Beszerző",gyartas:"Gyártásvezető",raktaros:"Raktáros",ertekesito:"Értékesítő",alvallalkozo:"Alvállalkozó"};
+const ROLE_INIT  = {admin:"AD",beszerzo:"BE",gyartas:"GY",raktaros:"RA",ertekesito:"ÉR",alvallalkozo:"AV"};
+
+/* ---------- Mintaadatok ---------- */
+const stock = [
+  ["Alma sűrítmény 65%","Alapanyag","LOT-24071","Központi raktár","1 240 kg","2026-11-02","ok"],
+  ["Alma sűrítmény 65%","Alapanyag","LOT-24055","Központi raktár","90 kg","2026-08-14","warn"],
+  ["Üvegpalack 330 ml","Csomagolóanyag","CS-8842","Csomagoló raktár","18 600 db","—","ok"],
+  ["Címke – Bio alma","Csomagolóanyag","CS-9001","Csomagoló raktár","1 100 db","—","warn"],
+  ["Kupak alu 28 mm","Csomagolóanyag","CS-7010","Csomagoló raktár","0 db","—","danger"],
+  ["Bio almalé 330 ml","Késztermék","KT-1042","Elosztó raktár Bp.","4 320 db","2027-01-20","ok"],
+  ["Bio almalé 330 ml","Késztermék","KT-1042","Elosztó raktár Debrecen","760 db","2027-01-20","warn"],
+  ["Bio almalé 1 L","Késztermék","KT-1043","Elosztó raktár Bp.","2 150 db","2027-02-10","ok"]
+];
+const orders = [
+  ["Kupak alu 28 mm","Csomagolóanyag","0 db","20 000 db","MetalCap Kft.","7 nap"],
+  ["Alma sűrítmény 65%","Alapanyag","330 kg","500 kg","Gyümölcs Kft.","5 nap"],
+  ["Címke – Bio alma","Csomagolóanyag","1 100 db","10 000 db","PrintPack Zrt.","3 nap"]
+];
+const receipts = [
+  ["2026-08-04","Gyümölcs Kft.","Alma sűrítmény 65%","LOT-24071","1 240 kg","Központi raktár","✔"],
+  ["2026-07-28","PrintPack Zrt.","Címke – Bio alma","CS-9001","5 000 db","Csomagoló raktár","✔"],
+  ["2026-07-20","ÜvegPack Kft.","Üvegpalack 330 ml","CS-8842","20 000 db","Csomagoló raktár","✔"]
+];
+const productions = [
+  ["G-3391","Bio almalé 330 ml","KT-1042","4 320 db","2026-06-01","kesz"],
+  ["G-3402","Bio almalé 1 L","KT-1043","2 150 db","2026-06-18","kesz"],
+  ["G-3410","Bio almalé 330 ml","—","tervezett 5 000 db","2026-08-08","tervezett"]
+];
+const sales = [
+  ["2026-06-03","BioMarket Zrt.","Bio almalé 330 ml","KT-1042","2 000 db","Elosztó Bp.","SZ-2026/0412"],
+  ["2026-06-05","Kifli.hu","Bio almalé 330 ml","KT-1042","1 560 db","Elosztó Bp.","SZ-2026/0418"],
+  ["2026-07-01","BioMarket Zrt.","Bio almalé 1 L","KT-1043","900 db","Elosztó Bp.","SZ-2026/0473"]
+];
+
+/* ---------- Segédek ---------- */
+const badge = (s)=>({ok:'<span class="badge b-ok">Készleten</span>',warn:'<span class="badge b-warn">Fogyóban</span>',danger:'<span class="badge b-danger">Elfogyott</span>'}[s]||"");
+const pstat = (s)=>({kesz:'<span class="badge b-ok">Kész</span>',tervezett:'<span class="badge b-gray">Tervezett</span>',folyamatban:'<span class="badge b-accent">Folyamatban</span>'}[s]||"");
+const typeColor = (t)=>({Alapanyag:"var(--accent)",Csomagolóanyag:"var(--muted)","Késztermék":"var(--ok)"}[t]||"var(--muted)");
+let currentRole="admin", currentPage="dashboard";
+
+/* ---------- Képernyők ---------- */
+function screenDashboard(){
+  const low = stock.filter(r=>r[6]!=="ok").length;
+  const alerts = stock.filter(r=>r[6]!=="ok").map(r=>`<tr><td>${r[0]}<div class="sub">${r[3]}</div></td><td class="mono">${r[2]}</td><td>${r[4]}</td><td style="text-align:right">${badge(r[6])}</td></tr>`).join("");
+  return `
+  <div class="cards">
+    <div class="card"><div class="k">Aktív gyártás</div><div class="v">1</div></div>
+    <div class="card"><div class="k">Raktárak</div><div class="v">4</div></div>
+    <div class="card"><div class="k">Készlet-tételek</div><div class="v">${stock.length}</div></div>
+    <div class="card" style="background:var(--warn-bg);border-color:#f2d489"><div class="k" style="color:var(--warn)">Figyelmeztetés</div><div class="v" style="color:var(--warn)">${low}</div></div>
+  </div>
+  <div class="panel"><h2>Figyelmeztetések – fogyóban lévő / elfogyott tételek</h2>
+    <table><thead><tr><th>Tétel</th><th>Lot</th><th>Mennyiség</th><th style="text-align:right">Állapot</th></tr></thead><tbody>${alerts}</tbody></table>
+  </div>`;
+}
+
+function screenBeerkezes(){
+  const rows = receipts.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="mono">${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td style="text-align:center">${r[6]}</td></tr>`).join("");
+  return `
+  <div class="panel"><h2>Új bevételezés</h2><div class="body">
+    <div class="form">
+      <div><label>Alapanyag / csomagolóanyag</label><select><option>Alma sűrítmény 65%</option><option>Üvegpalack 330 ml</option><option>Címke – Bio alma</option></select></div>
+      <div><label>Beszállító</label><select><option>Gyümölcs Kft.</option><option>PrintPack Zrt.</option><option>ÜvegPack Kft.</option></select></div>
+      <div><label>Beszállítói lotszám</label><input value="GY-2026-0812"></div>
+      <div><label>Saját lotszám</label><input value="LOT-24080"></div>
+      <div><label>Beérkezés dátuma</label><input type="date" value="2026-08-06"></div>
+      <div><label>Lejárat</label><input type="date" value="2027-02-01"></div>
+      <div><label>Mennyiség</label><input value="500 kg"></div>
+      <div><label>Raktár</label><select><option>Központi raktár</option><option>Csomagoló raktár</option></select></div>
+      <div class="full"><label>Vonalkód / minőségi bizonyítvány</label><input placeholder="▦ Olvasd be vagy mondd rá hangosan…"></div>
+      <div class="full"><button class="btn">Bevételezés rögzítése</button> <button class="btn ghost" onclick="voice()">🎙 Hangos rögzítés</button></div>
+    </div>
+  </div></div>
+  <div class="panel"><h2>Beérkezések</h2>
+    <table><thead><tr><th>Dátum</th><th>Beszállító</th><th>Tétel</th><th>Lot</th><th>Menny.</th><th>Raktár</th><th style="text-align:center">Minőség</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+function screenGyartas(){
+  const rows = productions.map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="text-align:right">${pstat(r[5])}</td></tr>`).join("");
+  return `
+  <div class="panel"><h2>Gyártási program – G-3410 (Bio almalé 330 ml)</h2><div class="body">
+    <div class="form">
+      <div><label>Késztermék</label><select><option>Bio almalé 330 ml</option><option>Bio almalé 1 L</option></select></div>
+      <div><label>Gyártósor</label><select><option>1-es sor</option><option>2-es sor</option></select></div>
+    </div>
+    <h2 style="border:none;padding:16px 0 8px;font-size:14px">Recept szerinti felhasznált alapanyag-lotok</h2>
+    <table><thead><tr><th>Alapanyag</th><th>Lot</th><th>Szükséges</th><th>Felhasznált</th></tr></thead><tbody>
+      <tr><td>Alma sűrítmény 65%</td><td class="mono">LOT-24071</td><td>320 kg</td><td>320 kg</td></tr>
+      <tr><td>Üvegpalack 330 ml</td><td class="mono">CS-8842</td><td>5 000 db</td><td>5 000 db</td></tr>
+      <tr><td>Címke – Bio alma</td><td class="mono">CS-9001</td><td>5 000 db</td><td>1 100 db ⚠</td></tr>
+    </tbody></table>
+    <h2 style="border:none;padding:16px 0 8px;font-size:14px">Gyártási paraméterek</h2>
+    <div class="form">
+      <div><label>Hőmérséklet</label><input value="88 °C"></div>
+      <div><label>Időtartam</label><input value="22 perc"></div>
+      <div><label>Hozam</label><input value="96 %"></div>
+      <div><label>Selejt</label><input value="1,2 %"></div>
+      <div class="full"><button class="btn">Gyártás indítása</button></div>
+    </div>
+  </div></div>
+  <div class="panel"><h2>Korábbi gyártások</h2>
+    <table><thead><tr><th>Azonosító</th><th>Termék</th><th>Kimenő lot</th><th>Mennyiség</th><th>Dátum</th><th style="text-align:right">Állapot</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+function screenKeszlet(){
+  return `
+  <div class="panel">
+    <div class="tabs">
+      <div class="tab active" data-k="raktar" onclick="kTab('raktar')">Raktárkészlet</div>
+      <div class="tab" data-k="lot" onclick="kTab('lot')">Lot-visszakövetés</div>
+      <div class="tab" data-k="rendel" onclick="kTab('rendel')">Rendelési javaslat</div>
+    </div>
+    <div class="body" id="ktab"></div>
+  </div>`;
+}
+function kTab(k){
+  document.querySelectorAll('#content .tab').forEach(t=>t.classList.toggle('active',t.dataset.k===k));
+  const el=document.getElementById('ktab');
+  if(k==="raktar"){
+    const rows=stock.map(r=>`<tr><td>${r[0]}<div class="sub" style="color:${typeColor(r[1])}">${r[1]}</div></td><td class="mono">${r[2]}</td><td>${r[3]}</td><td style="text-align:right;font-weight:500">${r[4]}</td><td class="sub">${r[5]}</td><td style="text-align:right">${badge(r[6])}</td></tr>`).join("");
+    el.innerHTML=`<table><thead><tr><th>Megnevezés</th><th>Lot</th><th>Raktár</th><th style="text-align:right">Mennyiség</th><th>Lejárat</th><th style="text-align:right">Állapot</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }else if(k==="lot"){
+    el.innerHTML=`
+    <div style="font-size:14px;margin-bottom:14px"><b>Lot visszakövetés – <span class="mono">LOT-24055</span></b><div class="sub">Alma sűrítmény 65% · Gyümölcs Kft. · beérkezés 2026-02-14</div></div>
+    <div class="chain">
+      ${chainStep("⬇","Beérkezés","Gyümölcs Kft. → Központi raktár · 500 kg")}
+      <div class="conn"></div>
+      ${chainStep("⚙","Gyártás #G-3391","Bio almalé 330 ml · 88°C / 22 perc · hozam 96%")}
+      <div class="conn"></div>
+      ${chainStep("▦","Késztermék lot KT-1042","4 320 db · lejárat 2027-01-20")}
+      <div class="conn"></div>
+      ${chainStep("⬆","Értékesítés","BioMarket Zrt. (2 000 db) · Kifli.hu (1 560 db)")}
+    </div>
+    <div style="margin-top:14px"><button class="btn ghost sm">Visszahívás-riport készítése</button></div>`;
+  }else{
+    const rows=orders.map(r=>`<tr><td>${r[0]}<div class="sub" style="color:${typeColor(r[1])}">${r[1]}</div></td><td style="text-align:right;color:var(--warn);font-weight:500">${r[2]}</td><td style="text-align:right;font-weight:500">${r[3]}</td><td>${r[4]}</td><td class="sub">${r[5]}</td><td style="text-align:right"><button class="btn sm">Megrendel</button></td></tr>`).join("");
+    el.innerHTML=`<div class="demo" style="margin-bottom:14px">⚠ 3 tétel a minimum készlet alá esett – javasolt rendelés az átfutási idő alapján.</div>
+    <table><thead><tr><th>Megnevezés</th><th style="text-align:right">Aktuális</th><th style="text-align:right">Rendelendő</th><th>Beszállító</th><th>Átfutás</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+}
+function chainStep(ic,t,s){return `<div class="step"><div class="circle">${ic}</div><div style="padding-top:5px"><div class="st-title">${t}</div><div class="sub">${s}</div></div></div>`;}
+
+function screenErtekesites(){
+  const rows=sales.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="mono">${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td class="mono">${r[6]}</td></tr>`).join("");
+  return `
+  <div class="panel"><h2>Kiszállítás rögzítése</h2><div class="body">
+    <div class="form">
+      <div><label>Vevő</label><select><option>BioMarket Zrt.</option><option>Kifli.hu</option></select></div>
+      <div><label>Termék</label><select><option>Bio almalé 330 ml</option><option>Bio almalé 1 L</option></select></div>
+      <div><label>Lot (vonalkóddal)</label><input value="KT-1042" placeholder="▦ Olvasd be…"></div>
+      <div><label>Mennyiség</label><input value="500 db"></div>
+      <div><label>Raktár</label><select><option>Elosztó raktár Bp.</option><option>Elosztó raktár Debrecen</option></select></div>
+      <div><label>Számla hivatkozás</label><input value="SZ-2026/0501"></div>
+      <div class="full"><button class="btn">Kiszállítás rögzítése</button> <button class="btn ghost" onclick="scan()">▦ Vonalkód beolvasás</button></div>
+    </div>
+  </div></div>
+  <div class="panel"><h2>Értékesítések</h2>
+    <table><thead><tr><th>Dátum</th><th>Vevő</th><th>Termék</th><th>Lot</th><th>Menny.</th><th>Raktár</th><th>Számla</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+function screenJogosultsag(){
+  const perms=[
+    ["Áttekintő","✔","✔","✔","✔","✔","—"],
+    ["Beérkezés rögzítése","✔","✔","—","✔","—","—"],
+    ["Gyártás kezelése","✔","—","✔","—","—","részleges"],
+    ["Készlet megtekintése","✔","✔","✔","✔","✔","saját"],
+    ["Készletmozgás / szkennelés","✔","—","—","✔","—","—"],
+    ["Értékesítés","✔","—","—","—","✔","—"],
+    ["Megrendelés jóváhagyása","✔","✔","—","—","—","—"],
+    ["Felhasználók / jogosultságok","✔","—","—","—","—","—"]
+  ];
+  const cell=v=>v==="✔"?'<span class="badge b-ok">✔</span>':v==="—"?'<span class="sub">—</span>':`<span class="badge b-warn">${v}</span>`;
+  const rows=perms.map(p=>`<tr><td style="text-align:left">${p[0]}</td>${p.slice(1).map(v=>`<td style="text-align:center">${cell(v)}</td>`).join("")}</tr>`).join("");
+  return `
+  <div class="demo">Szerepkör-alapú jogosultságok (RBAC). Így szabályozható, hogy melyik dolgozó és alvállalkozó mit lát és mit módosíthat. Az „alvállalkozó” csak a rábízott gyártási lépést és saját adatait éri el.</div>
+  <div class="panel perm-tab"><h2>Jogosultsági mátrix</h2>
+    <table><thead><tr><th>Funkció</th><th style="text-align:center">Admin</th><th style="text-align:center">Beszerző</th><th style="text-align:center">Gyártásv.</th><th style="text-align:center">Raktáros</th><th style="text-align:center">Értékesítő</th><th style="text-align:center">Alvállalk.</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+const SCREENS={dashboard:screenDashboard,beerkezes:screenBeerkezes,gyartas:screenGyartas,keszlet:screenKeszlet,ertekesites:screenErtekesites,jogosultsag:screenJogosultsag};
+
+/* ---------- Vezérlés ---------- */
+function renderNav(){
+  const allowed=ACCESS[currentRole];
+  document.getElementById('nav').innerHTML=PAGES.map(p=>{
+    const ok=allowed.includes(p.id);
+    return `<a class="${p.id===currentPage?'active':''} ${ok?'':'locked'}" ${ok?`onclick="go('${p.id}')"`:''} title="${ok?'':'Nincs jogosultság'}"><span class="ic">${p.ic}</span>${p.label}${ok?'':' 🔒'}</a>`;
+  }).join("");
+}
+function go(id){
+  if(!ACCESS[currentRole].includes(id))return;
+  currentPage=id;
+  const p=PAGES.find(x=>x.id===id);
+  document.getElementById('pageTitle').textContent=p.label;
+  document.getElementById('content').innerHTML=SCREENS[id]();
+  if(id==="keszlet")kTab('raktar');
+  renderNav(); closeMenu();
+}
+function setRole(r){
+  currentRole=r;
+  document.getElementById('avatar').textContent=ROLE_INIT[r];
+  if(!ACCESS[r].includes(currentPage))currentPage=ACCESS[r][0];
+  renderNav(); go(currentPage);
+}
+function scan(){alert("▦ Vonalkód / QR beolvasás\n\nAz éles appban a telefon kamerája megnyílik, beolvassa a kódot, és automatikusan kitölti a lot / termék mezőt.");}
+function voice(){alert("🎙 Hangos rögzítés\n\nPélda parancs: „500 kg alma sűrítmény, LOT-24080 bevételezve a központi raktárba.”\n\nAz éles appban a beszéd szöveggé alakul, és kitölti a mezőket.");}
+function openMenu(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeMenu(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+
+renderNav(); go('dashboard');
+</script>
+</body>
+</html>

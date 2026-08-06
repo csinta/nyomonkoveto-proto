@@ -1,0 +1,197 @@
+erDiagram
+    PARTNER ||--o{ BEVETELEZES : "beszallitja"
+    PARTNER ||--o{ ERTEKESITES : "vasarolja"
+    PARTNER ||--o{ MEGRENDELES : "kap"
+
+    ALAPANYAG ||--o{ BEVETELEZES : "erkezik"
+    ALAPANYAG ||--o{ LOT : "azonosit"
+    ALAPANYAG ||--o{ RECEPT : "osszetevo"
+    ALAPANYAG ||--o{ MEGRENDELES : "rendelendo"
+
+    KESZTERMEK ||--o{ RECEPT : "recept"
+    KESZTERMEK ||--o{ GYARTAS : "gyartva"
+    KESZTERMEK ||--o{ ERTEKESITES : "eladva"
+    KESZTERMEK ||--o{ LOT : "azonosit"
+
+    BEVETELEZES ||--|| LOT : "letrehoz"
+
+    GYARTAS ||--o{ GYARTASI_FELHASZNALAS : "felhasznal"
+    GYARTAS ||--o{ GYARTASI_PARAMETER : "rogzit"
+    GYARTAS ||--|| LOT : "eloallit"
+
+    LOT ||--o{ GYARTASI_FELHASZNALAS : "beepul"
+    LOT ||--o{ KESZLET : "keszleten"
+    LOT ||--o{ KESZLETMOZGAS : "mozog"
+    LOT ||--o{ ERTEKESITES : "kiszallitva"
+
+    RAKTAR ||--o{ KESZLET : "tarol"
+    RAKTAR ||--o{ KESZLETMOZGAS : "honnan_hova"
+    RAKTAR ||--o{ ERTEKESITES : "kiszallit"
+    RAKTAR ||--o{ VONALKOD_NAPLO : "helyszin"
+
+    FELHASZNALO ||--o{ GYARTAS : "kezeli"
+    FELHASZNALO ||--o{ KESZLETMOZGAS : "vegzi"
+    FELHASZNALO ||--o{ VONALKOD_NAPLO : "olvassa"
+
+    MEGRENDELES ||--o{ BEVETELEZES : "teljesul"
+
+    PARTNER {
+        int partner_id PK
+        string nev
+        string tipus "beszallito/vevo/mindketto"
+        string adoszam
+        string cim
+        string kapcsolattarto
+        string email
+        string telefon
+    }
+
+    ALAPANYAG {
+        int anyag_id PK
+        string megnevezes
+        string tipus "alapanyag/csomagoloanyag"
+        string mertekegyseg
+        int alap_beszallito_id FK
+        decimal minimum_keszlet
+        decimal ujrarendelesi_menny
+        int atfutasi_ido_nap
+        int eltarthatosag_nap
+    }
+
+    KESZTERMEK {
+        int termek_id PK
+        string megnevezes
+        string cikkszam
+        string vonalkod_ean
+        string mertekegyseg
+        decimal minimum_keszlet
+        int eltarthatosag_nap
+    }
+
+    RECEPT {
+        int recept_id PK
+        int termek_id FK
+        int anyag_id FK
+        decimal szukseges_menny
+    }
+
+    RAKTAR {
+        int raktar_id PK
+        string nev
+        string cim
+        string tipus
+    }
+
+    FELHASZNALO {
+        int felhasznalo_id PK
+        string nev
+        string szerepkor
+    }
+
+    BEVETELEZES {
+        int bevet_id PK
+        int anyag_id FK
+        int beszallito_id FK
+        int megrendeles_id FK
+        string beszallitoi_lotszam
+        string sajat_lotszam
+        date beerkezes_datum
+        date lejarat
+        decimal mennyiseg
+        decimal egysegar
+        int raktar_id FK
+        string minosegi_biz
+    }
+
+    LOT {
+        int lot_id PK
+        int anyag_id FK
+        int termek_id FK
+        string lotszam
+        string szarmazas "bevetelezes/gyartas"
+        date datum
+        date lejarat
+        decimal maradek_menny
+    }
+
+    GYARTAS {
+        int gyartas_id PK
+        int termek_id FK
+        int kimeno_lot_id FK
+        int kezelo_id FK
+        decimal tervezett_menny
+        decimal tenyleges_menny
+        datetime kezdes
+        datetime befejezes
+        string gep_gyartosor
+        string allapot
+    }
+
+    GYARTASI_PARAMETER {
+        int param_id PK
+        int gyartas_id FK
+        string parameter_nev "homerseklet/ido/hozam/selejt"
+        string ertek
+        string elteres_megjegyzes
+    }
+
+    GYARTASI_FELHASZNALAS {
+        int felhasznalas_id PK
+        int gyartas_id FK
+        int anyag_id FK
+        int lot_id FK
+        decimal felhasznalt_menny
+    }
+
+    KESZLET {
+        int keszlet_id PK
+        int raktar_id FK
+        int anyag_id FK
+        int termek_id FK
+        int lot_id FK
+        decimal mennyiseg
+        string tarolohely
+        string vonalkod
+    }
+
+    KESZLETMOZGAS {
+        int mozgas_id PK
+        string tipus "bevet/kivet/athelyezes/gyartasba/gyartasbol"
+        int lot_id FK
+        int honnan_raktar FK
+        int hova_raktar FK
+        decimal mennyiseg
+        datetime datum
+        int felhasznalo_id FK
+        string hivatkozas
+    }
+
+    ERTEKESITES {
+        int ertekesites_id PK
+        int vevo_id FK
+        int termek_id FK
+        int lot_id FK
+        int raktar_id FK
+        decimal mennyiseg
+        date datum
+        decimal egysegar
+        string szamla_hivatkozas
+    }
+
+    VONALKOD_NAPLO {
+        int olvasas_id PK
+        string vonalkod
+        string muvelet
+        int raktar_id FK
+        int felhasznalo_id FK
+        datetime idobelyeg
+    }
+
+    MEGRENDELES {
+        int rendeles_id PK
+        int beszallito_id FK
+        int anyag_id FK
+        decimal mennyiseg
+        date datum
+        string allapot
+    }
