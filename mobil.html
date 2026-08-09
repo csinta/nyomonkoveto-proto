@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Csinta – mobil (prototípus)</title>
+<style>
+  :root{
+    --bg:#eef0f3;--surface:#fff;--line:#e3e6ea;--line2:#cfd4da;--text:#1b2230;--muted:#6b7280;
+    --accent:#2563eb;--accent-bg:#eaf1fe;--ok:#15803d;--ok-bg:#e7f6ec;--warn:#b45309;--warn-bg:#fdf1df;
+    --danger:#b91c1c;--danger-bg:#fdecec;--nav:#131a2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;display:flex;justify-content:center}
+  .phone{width:100%;max-width:430px;height:100vh;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.12);overflow:hidden}
+  header{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+  header .t{font-weight:600;font-size:16px;flex:1}
+  header .role{font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line2);border-radius:20px;padding:4px 10px}
+  .scr{flex:1;overflow:auto;padding:14px;padding-bottom:20px}
+  .nav{display:flex;background:var(--nav);flex-shrink:0}
+  .nav a{flex:1;text-align:center;color:#aeb6c6;padding:9px 2px 10px;font-size:10.5px;cursor:pointer}
+  .nav a .ic{display:block;font-size:19px;margin-bottom:2px}
+  .nav a.active{color:#fff}
+  .nav a.active .ic{color:#8db4f5}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h3{font-size:14px;font-weight:600;margin-bottom:8px}
+  .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .g{flex:1;min-width:0}
+  .row .g .s{font-size:12px;color:var(--muted)}
+  .big{display:block;width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:500;cursor:pointer;margin-top:8px}
+  .big.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line2)}
+  .big.ok{background:var(--ok)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .badge{font-size:11.5px;padding:3px 9px;border-radius:20px;font-weight:500;white-space:nowrap;display:inline-block}
+  .b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-danger{background:var(--danger-bg);color:var(--danger)}
+  .b-accent{background:var(--accent-bg);color:var(--accent)}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .live{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--ok)}.dot.err{background:var(--danger)}
+  label.f{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
+  input.f,select.f{width:100%;padding:12px;border:1px solid var(--line2);border-radius:10px;font-size:15px}
+  .chip{display:inline-block;padding:9px 14px;border:1px solid var(--line2);border-radius:22px;font-size:14px;margin:0 6px 8px 0;cursor:pointer;background:var(--surface)}
+  .chip.on{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:500}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:14px}
+  .kv .l{color:var(--muted)}
+  .fab{position:sticky;bottom:0}
+  .hint{font-size:12px;color:var(--muted);margin-bottom:10px}
+  .menuitem{display:flex;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+  .menuitem .ic{font-size:19px;width:24px;text-align:center}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <span class="t" id="ttl">Kezdő</span>
+    <span class="role" id="role" onclick="cycleRole()">Gyártásvezető</span>
+  </header>
+  <div class="scr" id="scr"></div>
+  <div class="nav" id="nav"></div>
+</div>
+<script>
+const NAV=[
+ {id:"home",label:"Kezdő",ic:"▤"},
+ {id:"beerkezes",label:"Beérkezés",ic:"⬇"},
+ {id:"gyartas",label:"Gyártás",ic:"⚙"},
+ {id:"utikeszlet",label:"Utikészlet",ic:"🚚"},
+ {id:"tobb",label:"Több",ic:"⋯"}
+];
+const roles=["Gyártásvezető","Raktáros","Értékesítő","Élelmiszerbiztonság","Adminisztrátor"];
+let ri=0, page="home";
+
+function chip(t){return `<span class="chip on" onclick="this.classList.toggle('on')">${t} ✓</span>`}
+
+function home(){
+ return `
+ <div class="card" onclick="go('szarito')" style="cursor:pointer">
+   <h3>Szárító – élő állapot</h3>
+   <div class="live"><span class="dot"></span> <b>1-es: fut</b> · 62 °C · kész 07:40</div>
+   <div class="live"><span class="dot err"></span> <b>2-es: leállt</b> · áramszünet 05:12 ⚠</div>
+ </div>
+ <div class="card">
+   <h3>Riasztások</h3>
+   <div class="row"><div class="g">🔴 CCP – patulin<div class="s">BA/26/3 · 12 µg/kg (limit &lt;10)</div></div><span class="badge b-danger">beavatk.</span></div>
+   <div class="row"><div class="g">🟠 Fólia fogyóban<div class="s">bio Alma szalag TS26-00684 · 838 db</div></div><span class="badge b-warn">rendelni</span></div>
+   <div class="row"><div class="g">🔴 Lejárt alapanyag<div class="s">Bio meggyvelő BM/25/1 (2025.07)</div></div><span class="badge b-danger">selejt</span></div>
+ </div>
+ <div class="card" onclick="go('rendelesek')" style="cursor:pointer">
+   <h3>Rendelések</h3>
+   <div class="row"><div class="g">Nyitott rendelés<div class="s">1 fedezethiány (Kifli.hu Shop Kft.)</div></div><span class="badge b-accent">6</span></div>
+ </div>
+ <div class="card">
+   <h3>Mai IFS emlékeztetők</h3>
+   <div class="row"><div class="g">Gépkocsi raktér tisztaság</div><button class="badge b-ok" style="border:none;cursor:pointer" onclick="tick(this)">Pipa</button></div>
+   <div class="row"><div class="g">Napi higiéniai ellenőrzés</div><button class="badge b-ok" style="border:none;cursor:pointer" onclick="tick(this)">Pipa</button></div>
+ </div>
+ <button class="big" onclick="scan()">▦ Beolvasás (QR / vonalkód)</button>
+ <button class="big ghost" onclick="voice()">🎙 Hangbemondás</button>`;
+}
+
+function beerkezes(){
+ return `
+ <button class="big" onclick="scan()">▦ Hordócímke beolvasása</button>
+ <div class="card" style="margin-top:12px">
+   <label class="f">Alapanyag</label><select class="f"><option>Bio alma velő</option><option>Málnavelő</option><option>Eper velő</option></select>
+   <label class="f">Beszállító</label><select class="f"><option>Dolomiti Fruits</option><option>PENTA</option><option>La Manta Foods</option></select>
+   <div class="two"><div><label class="f">Mennyiség (kg)</label><input class="f" value="210"></div><div><label class="f">Belső lot</label><input class="f" value="BA/26/5"></div></div>
+   <label class="f">Áruátvétel (érintsd, ami megfelelt)</label>
+   <div>${chip("Kártevőmentes")}${chip("Raklap")}${chip("Csomagolás")}${chip("Tisztaság")}${chip("Jármű")}${chip("COC/COA")}</div>
+ </div>
+ <button class="big ok" onclick="ok('Bevételezés rögzítve, lot létrehozva.')">Bevételezés rögzítése</button>`;
+}
+
+function gyartas(){
+ return `
+ <div class="card">
+   <h3>Gyártási tétel · G-3410 · Málna Csinta</h3>
+   <div class="kv">
+     <div class="l">Almavelő (konv.)</div><div class="mono">A/26/5 · 420 kg (70%)</div>
+     <div class="l">Málnavelő</div><div class="mono">Má/26/2 · 180 kg (30%)</div>
+   </div>
+ </div>
+ <div class="card">
+   <h3>BRIX → teregetési súly</h3>
+   <div class="kv"><div class="l">Mért BRIX</div><div>17,5</div><div class="l">Cél / szelet</div><div>13 g</div></div>
+   <div style="font-size:22px;font-weight:600;margin-top:8px">Javasolt: 3 950 g / lap</div>
+   <div class="hint">A rendszer a korábbi szárításokból tanulva számol.</div>
+ </div>
+ <div class="card">
+   <h3>Szárítás</h3>
+   <div class="live"><span class="dot"></span> fut · 62 °C · fázis 3/4 · kész 07:40</div>
+   <div class="badge b-danger" style="margin-top:8px">CCP: patulin BA/26/3 túllépés (ez a batch nem ezt használja)</div>
+ </div>
+ <div class="card">
+   <h3>Érzékszervi (aszalás után)</h3>
+   ${chip("Állag")}${chip("Illat")}${chip("Szín")}${chip("Íz")}
+ </div>
+ <button class="big" onclick="voice()">🎙 Súlyminták bediktálása</button>`;
+}
+
+function utikeszlet(){
+ return `
+ <div class="hint">Autós raktár. Boltnál: beolvasod a terméket → kiválasztod a boltot → eladás. A termék kikerül az utikészletből.</div>
+ <div class="card">
+   <div class="row"><div class="g">Eper Csinta – 1 db<div class="s">Autóban: 240 db</div></div></div>
+   <select class="f"><option>Bio ABC</option><option>Bioda Biobolt</option><option>Bellis Egészségtár Kft.</option></select>
+   <button class="big" style="margin-top:8px" onclick="ok('40 db Eper Csinta eladva → Bio ABC. Kivezetve az utikészletből.')">▦ Eladás beolvasással</button>
+ </div>
+ <div class="card">
+   <div class="row"><div class="g">BIO alma Csinta – 15-ös doboz<div class="s">Autóban: 32 db</div></div></div>
+   <select class="f"><option>Bioda Biobolt</option><option>Bio ABC</option></select>
+   <button class="big" style="margin-top:8px" onclick="ok('6 db 15-ös doboz eladva → Bioda Biobolt.')">▦ Eladás beolvasással</button>
+ </div>`;
+}
+
+function rendelesek(){
+ return `
+ <div class="card">
+   <div class="row"><div class="g">R-2451 · Kifli.hu Shop Kft.<div class="s">webshop · BIO alma 1 200 db</div></div><span class="badge b-danger">hiány 400</span></div>
+   <div class="row"><div class="g">R-2453 · Bellis Egészségtár Kft.<div class="s">e-mail · 20-as kínáló 40 db</div></div><span class="badge b-warn">részben</span></div>
+   <div class="row"><div class="g">R-2454 · waldorfos Réti Viki<div class="s">kézi · 15-ös doboz 20 db</div></div><span class="badge b-ok">fedezve</span></div>
+   <div class="row"><div class="g">R-2452 · egyéni (B2C)<div class="s">webshop · vegyes 3 db</div></div><span class="badge b-ok">fedezve</span></div>
+ </div>
+ <div class="card">
+   <h3>R-2451 előrehaladása</h3>
+   <div class="kv">
+     <div class="l">Nagy lap</div><div>✔ elég (LAP-3402)</div>
+     <div class="l">Vágás/csom.</div><div>800 kész / 400 hátra</div>
+     <div class="l">Bedobozolás</div><div>folyamatban</div>
+   </div>
+ </div>`;
+}
+
+function szarito(){
+ return `
+ <div class="card">
+   <h3>1-es szárító</h3>
+   <div class="live"><span class="dot"></span> <b>fut</b></div>
+   <div class="kv">
+     <div class="l">Batch</div><div class="mono">G-3410 · Málna</div>
+     <div class="l">Hőmérséklet</div><div>62 °C (cél 60–65)</div>
+     <div class="l">Páratartalom</div><div>18%</div>
+     <div class="l">Fázis</div><div>szárítás 3/4</div>
+     <div class="l">Várható kész</div><div>holnap 07:40</div>
+   </div>
+ </div>
+ <div class="card">
+   <h3>2-es szárító</h3>
+   <div class="live"><span class="dot err"></span> <b>leállt</b></div>
+   <div class="hint">Áramszünet 05:12 · riasztás elküldve · beavatkozás szükséges</div>
+   <button class="big ghost" onclick="ok('Beavatkozás rögzítve.')">Beavatkozás rögzítése</button>
+ </div>`;
+}
+
+function ifs(){
+ return `
+ <div class="hint">Ismétlődő naplók — elég kipipálni. Hangbemondás is támogatott.</div>
+ <div class="card">
+   ${['Napi higiéniai ellenőrzés','Takarítási napló (termelő)','Hűtőterek hőmérséklet','Gépkocsi raktér tisztaság','Kártevő-monitoring (heti)']
+     .map(x=>`<div class="row"><div class="g">${x}</div><button class="badge b-ok" style="border:none;cursor:pointer" onclick="tick(this)">Pipa</button></div>`).join("")}
+ </div>
+ <div class="card">
+   <h3>CCP monitoring</h3>
+   <div class="row"><div class="g">Patulin (alma)<div class="s">limit &lt;10 · BA/26/3: 12</div></div><span class="badge b-danger">túllépés</span></div>
+   <div class="row"><div class="g">Szárítási végnedvesség<div class="s">≤18% · 18%</div></div><span class="badge b-ok">MF</span></div>
+ </div>`;
+}
+
+function tobb(){
+ const items=[["rendelesek","🛒","Rendelések"],["szarito","🌡","Szárító monitor"],["ifs","✔","IFS naplók / CCP"],["csomagolas","✂","Csomagolás + selejt"]];
+ return `<div class="card">`+
+  items.map(i=>`<div class="menuitem" onclick="go('${i[0]}')"><span class="ic">${i[1]}</span><span style="flex:1">${i[2]}</span><span style="color:var(--muted)">›</span></div>`).join("")+
+  `</div>
+  <div class="card">
+    <h3>Szerepkör</h3>
+    <div class="hint">Koppints a jobb felső címkére a váltáshoz. Az alvállalkozó csak a gyártást/csomagolást látná.</div>
+    <div class="menuitem" onclick="go('jogosultsag')"><span class="ic">🔑</span><span style="flex:1">Jogosultságok</span><span style="color:var(--muted)">›</span></div>
+  </div>
+  <div class="hint">Ez a mobil nézet a legfontosabb, mozgásban használt műveletekre fókuszál. A teljes, részletes felület a gépes verzióban érhető el.</div>`;
+}
+
+function csomagolas(){
+ return `
+ <div class="card">
+   <h3>Csomagolás · LAP-3402 (Bio alma)</h3>
+   <label class="f">Csomagolótekercs (scan)</label><input class="f mono" value="TS26-00684">
+   <label class="f">Súlyminták (g) – bediktálható</label><input class="f" value="13,1 · 12,8 · 13,0">
+   <div style="margin-top:8px">${chip("Súly MF")}${chip("Hegesztés/záródás")}</div>
+   <button class="big ok" style="margin-top:8px" onclick="ok('Csomagolás rögzítve.')">Rögzítés</button>
+ </div>
+ <div class="card">
+   <h3>Selejt</h3>
+   <div class="two"><div><label class="f">Típus</label><select class="f"><option>Fólia</option><option>Lap</option></select></div><div><label class="f">Menny.</label><input class="f" value="0,4 kg"></div></div>
+   <button class="big ghost" style="margin-top:8px" onclick="ok('Selejt + jegyzőkönyv rögzítve.')">Selejt rögzítése</button>
+ </div>`;
+}
+
+function jogosultsag(){
+ return `<div class="card"><h3>Jogosultságok (RBAC)</h3>
+   <div class="hint">Szerepkörönként más menü és hozzáférés. Példa: az alvállalkozó csak a rábízott gyártási/csomagolási lépést látja, saját adatokkal.</div>
+   <div class="row"><div class="g">Gyártásvezető</div><span class="s" style="font-size:12px;color:var(--muted)">gyártás, csomagolás, készlet, IFS</span></div>
+   <div class="row"><div class="g">Raktáros</div><span class="s" style="font-size:12px;color:var(--muted)">készlet, beérkezés, utikészlet</span></div>
+   <div class="row"><div class="g">Értékesítő</div><span class="s" style="font-size:12px;color:var(--muted)">rendelések, értékesítés, utikészlet</span></div>
+   <div class="row"><div class="g">Alvállalkozó</div><span class="s" style="font-size:12px;color:var(--muted)">gyártás/csomagolás (korlátozott)</span></div>
+ </div>`;
+}
+
+const SCREENS={home,beerkezes,gyartas,utikeszlet,tobb,rendelesek,szarito,ifs,csomagolas,jogosultsag};
+const TITLES={home:"Kezdő",beerkezes:"Beérkezés",gyartas:"Gyártás",utikeszlet:"Utikészlet",tobb:"Több",rendelesek:"Rendelések",szarito:"Szárító monitor",ifs:"IFS / Minőség",csomagolas:"Csomagolás",jogosultsag:"Jogosultságok"};
+
+function renderNav(){
+ document.getElementById('nav').innerHTML=NAV.map(n=>{
+   const act=(n.id===page)||(n.id==="tobb"&&["rendelesek","szarito","ifs","csomagolas","jogosultsag"].includes(page));
+   return `<a class="${act?'active':''}" onclick="go('${n.id}')"><span class="ic">${n.ic}</span>${n.label}</a>`;
+ }).join("");
+}
+function go(id){page=id;document.getElementById('ttl').textContent=TITLES[id];document.getElementById('scr').innerHTML=SCREENS[id]();document.getElementById('scr').scrollTop=0;renderNav();}
+function cycleRole(){ri=(ri+1)%roles.length;document.getElementById('role').textContent=roles[ri];}
+function tick(b){b.textContent="Kész ✓";b.style.opacity=.6;}
+function ok(m){alert(m);}
+function scan(){alert("▦ QR / vonalkód\n\nA telefon kamerája megnyílik, beolvassa a lot/tétel/tekercs kódját, és kitölti a mezőt vagy rögzíti a mozgást.");}
+function voice(){alert("🎙 Hangbemondás\n\nPélda: „13,1 … 12,8 … 13,0” a súlymintákhoz.\nAz éles appban a beszéd szöveggé alakul, visszaigazolással.");}
+renderNav();go('home');
+</script>
+</body>
+</html>
