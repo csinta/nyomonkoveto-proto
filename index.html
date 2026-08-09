@@ -157,9 +157,9 @@ function dashboard(){
    <div class="panel"><h2>Figyelmeztetések</h2><div class="body" style="padding:0">
      <table><tbody>
        <tr><td>🔴 <b>CCP – patulin</b><div class="sub">Bio alma velő LOT BA/26/3 · mért 12 µg/kg (saját limit &lt;10)</div></td><td style="text-align:right"><span class="badge b-danger">Beavatkozás</span></td></tr>
-       <tr><td>🟠 <b>Kupak/fólia fogyóban</b><div class="sub">bio Alma szalag · 1 175 db</div></td><td style="text-align:right"><span class="badge b-warn">Rendelni</span></td></tr>
+       <tr><td>🟠 <b>Fólia fogyóban</b><div class="sub">bio Alma szalag · TS26-00684 · 838 db</div></td><td style="text-align:right"><span class="badge b-warn">Rendelni</span></td></tr>
        <tr><td>🟠 <b>Lejáró bio tanúsítvány</b><div class="sub">Dolomiti Fruits · lejár 30 nap múlva</div></td><td style="text-align:right"><span class="badge b-warn">Ellenőrizni</span></td></tr>
-       <tr><td>🟠 <b>Nyitott hordó a hűtőben</b><div class="sub">Málna velő · 6 napja bontva</div></td><td style="text-align:right"><span class="badge b-warn">Felhasználni</span></td></tr>
+       <tr><td>🔴 <b>Lejárt alapanyag a hűtőben</b><div class="sub">Bio meggyvelő · BM/25/1 · lejárt 2025.07</div></td><td style="text-align:right"><span class="badge b-danger">Selejtezni</span></td></tr>
      </tbody></table>
    </div></div>
    <div class="panel"><h2>Szárító – élő állapot</h2><div class="body">
@@ -188,7 +188,7 @@ function beerkezes(){
    <div class="form">
      <div><label>Alapanyag</label><select><option>Bio alma velő</option><option>Málna velő</option><option>Eper velő</option><option>Üvegpalack / szalag</option></select></div>
      <div><label>Beszállító</label><select><option>PENTA</option><option>La Manta Foods</option><option>Dolomiti Fruits</option></select></div>
-     <div><label>Belső kód (lot)</label><input value="BA/26/4"></div>
+     <div><label>Belső kód (lot)</label><input value="BA/26/5"></div>
      <div><label>Hordószám / szállítói LOT</label><input value="S/351/250184MF/A126"></div>
      <div><label>Mennyiség (kg)</label><input value="210"></div>
      <div><label>Lejárat</label><input type="date" value="2027-12-16"></div>
@@ -232,8 +232,8 @@ function gyartas(){
      <div>
        <h2 style="border:none;padding:0 0 6px;font-size:13px">Keverés — felhasznált hordók (recept vs valós)</h2>
        <table><thead><tr><th>Alapanyag</th><th>Hordó-LOT</th><th>Recept</th><th>Valós</th></tr></thead><tbody>
-         <tr><td>Alma velő</td><td class="mono">BA/26/2</td><td>70%</td><td>420 kg</td></tr>
-         <tr><td>Málna velő</td><td class="mono">MA/26/1</td><td>30%</td><td>180 kg</td></tr>
+         <tr><td>Almavelő (konv.)</td><td class="mono">A/26/5</td><td>70%</td><td>420 kg</td></tr>
+         <tr><td>Málnavelő</td><td class="mono">Má/26/2</td><td>30%</td><td>180 kg</td></tr>
        </tbody></table>
        <div class="sub" style="margin-top:6px">Tűréshatáron belül ✔ · nyitott alma hordó (110 kg) → hűtőbe</div>
      </div>
@@ -274,7 +274,7 @@ function csomagolas(){
  <div class="panel"><h2>Csomagolás — LAP-3402 (Bio alma) felvágás + fóliázás</h2><div class="body">
    <div class="form">
      <div><label>Forrás lap-lot</label><input class="mono" value="LAP-3402"></div>
-     <div><label>Csomagolótekercs (LOT, scan)</label><input class="mono" value="TS25-01303"></div>
+     <div><label>Csomagolótekercs (LOT, scan)</label><input class="mono" value="TS26-00684"></div>
      <div><label>Késztermék</label><select><option>Bio alma Csinta – 1 darab</option></select></div>
      <div><label>Késztermék lot / lejárat</label><input value="2028.04.07"></div>
    </div>
@@ -295,7 +295,7 @@ function csomagolas(){
        <div><label>Típus</label><select><option>Csomagolóanyag (fólia)</option><option>Félkész (lap)</option><option>Alapanyag</option></select></div>
        <div><label>Ok</label><select><option>Gépbeállítás</option><option>Hibás csomagolás</option><option>Sérülés</option></select></div>
        <div><label>Mennyiség</label><input value="0,4 kg"></div>
-       <div><label>Tétel</label><input class="mono" value="TS25-01303"></div>
+       <div><label>Tétel</label><input class="mono" value="TS26-00684"></div>
      </div>
      <div style="margin-top:10px"><button class="btn">Selejt + jegyzőkönyv</button></div>
    </div></div>
@@ -304,12 +304,15 @@ function csomagolas(){
 
 /* ---------- KÉSZLET ---------- */
 const stock=[
- ["Bio alma velő","Alapanyag","BA/26/2","Központi raktár","1 240 kg","2027-12-16","ok"],
- ["Málna velő","Alapanyag","MA/26/1","Hűtő (nyitott)","110 kg","2026-09-30","warn"],
- ["bio Alma szalag (fólia)","Csomagolóanyag","TS25-01303","Csomagoló raktár","1 175 db","—","warn"],
- ["15-ös doboz","Csomagolóanyag","D-15/26","Csomagoló raktár","2 400 db","—","ok"],
- ["Bio alma Csinta – 1 db","Késztermék","2028.04.07","Késztermék Bp.","4 320 db","2028-04-07","ok"],
- ["Bio alma Csinta – 20-as kínáló","Késztermék","2028.04.07","Késztermék Bp.","210 db","2028-04-07","ok"],
+ ["Bio alma velő","Alapanyag","BA/26/4","Központi raktár","5 040 kg","2026-10-17","ok"],
+ ["Bio alma velő","Alapanyag","BA/26/3","Központi raktár","420 kg","2026-10-07","warn"],
+ ["Almavelő (konv.)","Alapanyag","A/26/5","Központi raktár","4 620 kg","2028-03-04","ok"],
+ ["Bio meggyvelő","Alapanyag","BM/25/1","Hűtő","450 kg","2025-07-27","danger"],
+ ["Szilvavelő","Alapanyag","SZ/26/2","Központi raktár","660 kg","2028-10-09","ok"],
+ ["bio Alma szalag (fólia)","Csomagolóanyag","TS26-00684","Csomagoló raktár","838 db","—","warn"],
+ ["Alma szalag zsiráfos (fólia)","Csomagolóanyag","TS26-01241","Csomagoló raktár","11 225 db","—","ok"],
+ ["BIO alma Csinta – 1 db","Késztermék","2028.04.07","Késztermék raktár","4 320 db","2028-04-07","ok"],
+ ["BIO alma Csinta – 20-as kínáló","Késztermék","2028.04.07","Késztermék raktár","210 db","2028-04-07","ok"],
  ["Eper Csinta – 1 db","Késztermék","2027.11.13","Utikészlet (autó)","240 db","2027-11-13","warn"],
  ["Bio alma lap (félkész)","Félkész","LAP-3402","Lapraktár","128 lap","—","ok"]
 ];
@@ -334,14 +337,14 @@ function kTab(k){
      ${cc()}${cs("⚙","Keverés + szárítás G-3388","Bio alma Csinta · CCP-jelzés rögzítve")}
      ${cc()}${cs("▦","Lap-lot LAP-3388 → csomagolás","Késztermék lot 2028.03.30")}
      ${cc()}${cs("📦","Doboz / válogatás","15-ös doboz · 75-ös karton")}
-     ${cc()}${cs("⬆","Értékesítés","BioMarket Zrt. · Kifli.hu")}
+     ${cc()}${cs("⬆","Értékesítés","Kifli.hu Shop Kft. · Bellis Egészségtár Kft.")}
    </div>
    <div style="margin-top:12px"><button class="btn ghost sm">Visszahívás-riport (érintett vevők)</button></div>`;
  }else{
    el.innerHTML=`<div class="demo">3 tétel a minimum alá esett — javaslat az átfutási idő alapján.</div>
    <table><thead><tr><th>Megnevezés</th><th style="text-align:right">Aktuális</th><th style="text-align:right">Rendelendő</th><th>Beszállító</th><th></th></tr></thead><tbody>
-     <tr><td>bio Alma szalag (fólia)</td><td style="text-align:right;color:var(--warn)">1 175 db</td><td style="text-align:right;font-weight:500">10 000 db</td><td>SIPOSPACK</td><td style="text-align:right"><button class="btn sm">Megrendel</button></td></tr>
-     <tr><td>Bio alma velő</td><td style="text-align:right;color:var(--warn)">1 240 kg</td><td style="text-align:right;font-weight:500">2 000 kg</td><td>PENTA</td><td style="text-align:right"><button class="btn sm">Megrendel</button></td></tr>
+     <tr><td>bio Alma szalag (fólia)</td><td style="text-align:right;color:var(--warn)">838 db</td><td style="text-align:right;font-weight:500">10 000 db</td><td>SIPOSPACK</td><td style="text-align:right"><button class="btn sm">Megrendel</button></td></tr>
+     <tr><td>Bio alma sűrítmény (BAS/25/1)</td><td style="text-align:right;color:var(--warn)">80 kg</td><td style="text-align:right;font-weight:500">400 kg</td><td>lengyel besz.</td><td style="text-align:right"><button class="btn sm">Megrendel</button></td></tr>
    </tbody></table>`;
  }
 }
@@ -352,12 +355,12 @@ function cc(){return `<div class="conn"></div>`}
 function rendelesek(){
  const src=(s)=>({webshop:'<span class="badge b-accent">webshop</span>',email:'<span class="badge b-gray">e-mail</span>',crm:'<span class="badge b-gray">CRM</span>',kezi:'<span class="badge b-gray">kézi</span>'}[s]);
  return `<div class="panel"><h2>Beérkező rendelések (forrásfüggetlen)</h2><table><thead><tr><th>Rendelés</th><th>Forrás</th><th>Vevő</th><th>Tétel</th><th>Fedezet</th><th>Előrehaladás</th></tr></thead><tbody>
-   <tr><td class="mono">R-2451</td><td>${src("webshop")}</td><td>Kifli.hu (B2B)</td><td>Bio alma Csinta 1 200 db</td><td><span class="badge b-danger">hiány 400</span></td><td class="sub">gyártásra jelölve</td></tr>
+   <tr><td class="mono">R-2451</td><td>${src("webshop")}</td><td>Kifli.hu Shop Kft. (B2B)</td><td>BIO alma Csinta 1 200 db</td><td><span class="badge b-danger">hiány 400</span></td><td class="sub">gyártásra jelölve</td></tr>
    <tr><td class="mono">R-2452</td><td>${src("webshop")}</td><td>egyéni (B2C)</td><td>Vegyes 3 db</td><td><span class="badge b-ok">fedezve</span></td><td class="sub">csomagolható</td></tr>
-   <tr><td class="mono">R-2453</td><td>${src("email")}</td><td>BioMarket Zrt.</td><td>20-as kínáló 40 db</td><td><span class="badge b-warn">részben</span></td><td class="sub">lapból kész, vágás/csomagolás hátra</td></tr>
+   <tr><td class="mono">R-2453</td><td>${src("email")}</td><td>Bellis Egészségtár Kft.</td><td>20-as kínáló 40 db</td><td><span class="badge b-warn">részben</span></td><td class="sub">lapból kész, vágás/csomagolás hátra</td></tr>
    <tr><td class="mono">R-2454</td><td>${src("kezi")}</td><td>waldorf – Réti Viki</td><td>15-ös doboz 20 db</td><td><span class="badge b-ok">fedezve</span></td><td class="sub">készáru raktárban</td></tr>
  </tbody></table></div>
- <div class="panel"><h2>Nagy B2B rendelés előrehaladása — R-2451 (Kifli.hu)</h2><div class="body">
+ <div class="panel"><h2>Nagy B2B rendelés előrehaladása — R-2451 (Kifli.hu Shop Kft.)</h2><div class="body">
    <div class="chain">
      ${cs("✔","Nagy lap kész","1 200 db-hoz elég · LAP-3402")}
      ${cc()}${cs("◑","Felvágás / csomagolás","800 db kész, 400 hátra")}
@@ -372,7 +375,7 @@ function rendelesek(){
 function ertekesites(){
  return `<div class="panel"><h2>Kiszállítás rögzítése</h2><div class="body">
    <div class="form">
-     <div><label>Vevő</label><select><option>BioMarket Zrt.</option><option>Kifli.hu</option><option>egyéni (B2C)</option></select></div>
+     <div><label>Vevő</label><select><option>Kifli.hu Shop Kft.</option><option>Bellis Egészségtár Kft.</option><option>Pozsonyi Pagony Kft.</option><option>egyéni (B2C)</option></select></div>
      <div><label>Termék / kiszerelés</label><select><option>Bio alma Csinta – 15-ös doboz</option><option>– 20-as kínáló</option></select></div>
      <div><label>Lot (scan)</label><input class="mono" value="2028.04.07"></div>
      <div><label>Mennyiség</label><input value="40 db"></div>
@@ -382,8 +385,8 @@ function ertekesites(){
  <div class="panel"><h2>Utikészlet — eladás útközben (autóból a bolthoz)</h2><div class="body">
    <div class="demo">Az utikészlet a mozgó (autós) raktár. A boltnál a beolvasott termék kikerül az utikészletből és a bolthoz rendelődik eladásként.</div>
    <table><thead><tr><th>Termék</th><th>Autóban</th><th>Bolt</th><th></th></tr></thead><tbody>
-     <tr><td>Eper Csinta – 1 db</td><td>240 db</td><td><select style="padding:5px 8px;border:1px solid var(--line2);border-radius:6px"><option>Bio ABC Pomáz</option><option>Zöldbolt Szentendre</option></select></td><td style="text-align:right"><button class="btn sm" onclick="scan()">▦ Eladás</button></td></tr>
-     <tr><td>Bio alma Csinta – 15-ös</td><td>32 db</td><td><select style="padding:5px 8px;border:1px solid var(--line2);border-radius:6px"><option>Bio ABC Pomáz</option></select></td><td style="text-align:right"><button class="btn sm" onclick="scan()">▦ Eladás</button></td></tr>
+     <tr><td>Eper Csinta – 1 db</td><td>240 db</td><td><select style="padding:5px 8px;border:1px solid var(--line2);border-radius:6px"><option>Bio ABC</option><option>Bioda Biobolt</option></select></td><td style="text-align:right"><button class="btn sm" onclick="scan()">▦ Eladás</button></td></tr>
+     <tr><td>Bio alma Csinta – 15-ös</td><td>32 db</td><td><select style="padding:5px 8px;border:1px solid var(--line2);border-radius:6px"><option>Bio ABC</option></select></td><td style="text-align:right"><button class="btn sm" onclick="scan()">▦ Eladás</button></td></tr>
    </tbody></table>
  </div></div>`;
 }
@@ -394,7 +397,7 @@ function beszallitok(){
    <tr><td>PENTA</td><td>Bio alma velő</td><td><span class="badge b-ok">aktív</span></td><td><span class="badge b-ok">jó</span></td><td>érvényes</td><td style="text-align:right"><button class="btn sm ghost">Dokumentumok</button></td></tr>
    <tr><td>La Manta Foods</td><td>Alma / vegyes velő</td><td><span class="badge b-ok">aktív</span></td><td><span class="badge b-ok">jó</span></td><td>érvényes</td><td style="text-align:right"><button class="btn sm ghost">Dokumentumok</button></td></tr>
    <tr><td>Dolomiti Fruits</td><td>Bio alma velő</td><td><span class="badge b-ok">aktív</span></td><td><span class="badge b-warn">figyelendő</span></td><td><span class="badge b-warn">30 nap</span></td><td style="text-align:right"><button class="btn sm ghost">Dokumentumok</button></td></tr>
-   <tr><td>FruitPol (PL)</td><td>Málna / mangó velő</td><td><span class="badge b-gray">potenciális</span></td><td class="sub">önértékelő kiküldve</td><td>—</td><td style="text-align:right"><button class="btn sm ghost">Dokumentumok</button></td></tr>
+   <tr><td>Potenciális (PL)</td><td>Málna / mangó velő</td><td><span class="badge b-gray">potenciális</span></td><td class="sub">önértékelő kiküldve</td><td>—</td><td style="text-align:right"><button class="btn sm ghost">Dokumentumok</button></td></tr>
  </tbody></table></div>
  <div class="demo">Keresés termékkör/tanúsítvány szerint → beszerzési döntéstámogatás. A beszállítói önértékelő, minősítés és kockázatértékelés (IFS) is ide kötődik.</div>`;
 }
@@ -447,11 +450,11 @@ function kimutatasok(){
  </div>
  <div class="split">
    <div class="panel"><h2>Csatornánkénti eladás (hó)</h2><table><tbody>
-     <tr><td>Hálózatok</td><td style="text-align:right">7 900 db</td><td class="sub">+9%</td></tr>
-     <tr><td>Nagykereskedő</td><td style="text-align:right">4 200 db</td><td class="sub">+15%</td></tr>
+     <tr><td>Biobolt</td><td style="text-align:right">7 900 db</td><td class="sub">+9%</td></tr>
+     <tr><td>Delikátesz / prémium</td><td style="text-align:right">4 200 db</td><td class="sub">+15%</td></tr>
      <tr><td>Kifli.hu</td><td style="text-align:right">3 100 db</td><td class="sub">+22%</td></tr>
      <tr><td>Egyéni / waldorf</td><td style="text-align:right">1 900 db</td><td class="sub">+3%</td></tr>
-     <tr><td>Külföldi</td><td style="text-align:right">1 300 db</td><td class="sub">–4%</td></tr>
+     <tr><td>Kávézók / mozik · külföld</td><td style="text-align:right">1 300 db</td><td class="sub">–4%</td></tr>
    </tbody></table></div>
    <div class="panel"><h2>EPR + tömegmérleg</h2><div class="body"><div class="kv">
      <div class="lbl">Doboz (hó)</div><div>3 240 db</div>
@@ -509,7 +512,7 @@ function setRole(r){
  renderNav();go(page);
 }
 function scan(){alert("▦ QR / vonalkód beolvasás\n\nAz éles appban a telefon kamerája megnyílik, beolvassa a lot/tétel/tekercs kódját, és kitölti a mezőt vagy rögzíti a mozgást (pl. eladás az utikészletből).");}
-function voice(){alert("🎙 Hangbemondás\n\nPélda: „13,1 … 12,8 … 13,0” a súlymintákhoz, vagy „Málna hordó MA/26/1 bevételezve, 180 kg”.\n\nAz éles appban a beszéd szöveggé alakul, visszaigazolással.");}
+function voice(){alert("🎙 Hangbemondás\n\nPélda: „13,1 … 12,8 … 13,0” a súlymintákhoz, vagy „Málna hordó Má/26/2 bevételezve, 180 kg”.\n\nAz éles appban a beszéd szöveggé alakul, visszaigazolással.");}
 function openMenu(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show');}
 function closeMenu(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
 renderNav();go('dashboard');
