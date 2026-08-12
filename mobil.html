@@ -12,7 +12,15 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;display:flex;justify-content:center}
-  .phone{width:100%;max-width:430px;height:100vh;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.12);overflow:hidden}
+  .phone{width:100%;max-width:430px;height:100vh;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.12);overflow:hidden;position:relative}
+  .msheet{position:absolute;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:50}
+  .msheet.show{display:flex}
+  .msbox{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:16px}
+  .msbox h3{font-size:16px;font-weight:600;margin-bottom:8px}
+  .mdp{display:flex;gap:8px;height:190px;margin:10px 0}
+  .mdp .col{flex:1;overflow-y:auto;border:1px solid var(--line);border-radius:12px;text-align:center}
+  .mdp .col .it{padding:12px 0;font-size:18px;cursor:pointer}
+  .mdp .col .it.sel{background:var(--accent-bg);color:var(--accent);font-weight:600}
   header{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
   header .t{font-weight:600;font-size:16px;flex:1}
   header .role{font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line2);border-radius:20px;padding:4px 10px}
@@ -59,6 +67,14 @@
   </header>
   <div class="scr" id="scr"></div>
   <div class="nav" id="nav"></div>
+  <div class="msheet" id="mdpSheet">
+    <div class="msbox">
+      <h3>Dátum kiválasztása</h3>
+      <div class="mdp"><div class="col" id="mY"></div><div class="col" id="mM"></div><div class="col" id="mD"></div></div>
+      <button class="big" onclick="applyMDP()">Kész</button>
+      <button class="big ghost" onclick="closeMDP()">Mégse</button>
+    </div>
+  </div>
 </div>
 <script>
 const NAV=[
@@ -106,6 +122,7 @@ function beerkezes(){
    <label class="f">Alapanyag</label><select class="f"><option>Bio alma velő</option><option>Málnavelő</option><option>Eper velő</option></select>
    <label class="f">Beszállító</label><select class="f"><option>Dolomiti Fruits</option><option>PENTA</option><option>La Manta Foods</option></select>
    <div class="two"><div><label class="f">Mennyiség (kg)</label><input class="f" value="210"></div><div><label class="f">Belső lot</label><input class="f" value="BA/26/5"></div></div>
+   <label class="f">Lejárat (görgetős választó)</label><input class="f" id="m_lejarat" readonly value="2027.12.16" onclick="openMDP('m_lejarat')" style="cursor:pointer">
    <label class="f">Áruátvétel (érintsd, ami megfelelt)</label>
    <div>${chip("Kártevőmentes")}${chip("Raklap")}${chip("Csomagolás")}${chip("Tisztaság")}${chip("Jármű")}${chip("COC/COA")}</div>
  </div>
@@ -145,12 +162,12 @@ function utikeszlet(){
  <div class="card">
    <div class="row"><div class="g">Eper Csinta – 1 db<div class="s">Autóban: 240 db</div></div></div>
    <select class="f"><option>Bio ABC</option><option>Bioda Biobolt</option><option>Bellis Egészségtár Kft.</option></select>
-   <button class="big" style="margin-top:8px" onclick="ok('40 db Eper Csinta eladva → Bio ABC. Kivezetve az utikészletből.')">▦ Eladás beolvasással</button>
+   <button class="big" style="margin-top:8px" onclick="ok('40 db Eper Csinta (lejárat 2027.11.13) eladva → Bio ABC. Kivezetve az utikészletből; a számla a szamlazz.hu-n generálódik a lejárattal.')">▦ Eladás + számla</button>
  </div>
  <div class="card">
    <div class="row"><div class="g">BIO alma Csinta – 15-ös doboz<div class="s">Autóban: 32 db</div></div></div>
    <select class="f"><option>Bioda Biobolt</option><option>Bio ABC</option></select>
-   <button class="big" style="margin-top:8px" onclick="ok('6 db 15-ös doboz eladva → Bioda Biobolt.')">▦ Eladás beolvasással</button>
+   <button class="big" style="margin-top:8px" onclick="ok('6 db 15-ös doboz (lejárat 2028.04.07) eladva → Bioda Biobolt; a számla a szamlazz.hu-n generálódik a lejárattal.')">▦ Eladás + számla</button>
  </div>`;
 }
 
@@ -261,6 +278,14 @@ function tick(b){b.textContent="Kész ✓";b.style.opacity=.6;}
 function ok(m){alert(m);}
 function scan(){alert("▦ QR / vonalkód\n\nA telefon kamerája megnyílik, beolvassa a lot/tétel/tekercs kódját, és kitölti a mezőt vagy rögzíti a mozgást.");}
 function voice(){alert("🎙 Hangbemondás\n\nPélda: „13,1 … 12,8 … 13,0” a súlymintákhoz.\nAz éles appban a beszéd szöveggé alakul, visszaigazolással.");}
+/* görgetős dátumválasztó (mobil) */
+let mTarget=null,mSel={y:2027,m:12,d:16};
+function pad2(n){return String(n).padStart(2,'0');}
+function fillM(id,from,to,cur,key){let h='';for(let v=from;v<=to;v++)h+=`<div class="it ${v===cur?'sel':''}" onclick="pickM('${key}',${v},this)">${key==='y'?v:pad2(v)}</div>`;const el=document.getElementById(id);el.innerHTML=h;const s=el.querySelector('.sel');if(s)s.scrollIntoView({block:'center'});}
+function pickM(k,v,e){mSel[k]=v;e.parentNode.querySelectorAll('.it').forEach(x=>x.classList.remove('sel'));e.classList.add('sel');}
+function openMDP(id){mTarget=id;const val=(document.getElementById(id).value||'');const m=val.match(/(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})/);if(m){mSel={y:+m[1],m:+m[2],d:+m[3]};}fillM('mY',2026,2030,mSel.y,'y');fillM('mM',1,12,mSel.m,'m');fillM('mD',1,31,mSel.d,'d');document.getElementById('mdpSheet').classList.add('show');}
+function applyMDP(){document.getElementById(mTarget).value=`${mSel.y}.${pad2(mSel.m)}.${pad2(mSel.d)}`;closeMDP();}
+function closeMDP(){document.getElementById('mdpSheet').classList.remove('show');}
 renderNav();go('home');
 </script>
 </body>

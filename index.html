@@ -81,11 +81,40 @@
     .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:15}.overlay.show{display:block}
   }
   .menubtn{display:none}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+  .modal.show{display:flex}
+  .modalbox{background:#fff;border-radius:14px;padding:18px;width:340px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modalbox h3{font-size:15px;font-weight:600;margin-bottom:12px}
+  .dpcols{display:flex;gap:8px;height:168px;margin-bottom:12px}
+  .dpcol{flex:1;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+  .dpcol .it{padding:9px 0;text-align:center;font-size:15px;cursor:pointer}
+  .dpcol .it.sel{background:var(--accent-bg);color:var(--accent);font-weight:600}
+  .dprow{display:flex;gap:8px;justify-content:flex-end}
+  .datefld{cursor:pointer;background:#fff}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+  <div class="modal" id="dpModal">
+    <div class="modalbox">
+      <h3>Dátum kiválasztása</h3>
+      <div class="dpcols"><div class="dpcol" id="dpY"></div><div class="dpcol" id="dpM"></div><div class="dpcol" id="dpD"></div></div>
+      <div class="dprow"><button class="iconbtn" onclick="closeDP()">Mégse</button> <button class="btn" onclick="applyDP()">Kész</button></div>
+    </div>
+  </div>
+  <div class="modal" id="corrModal">
+    <div class="modalbox">
+      <h3>Kézi készletkorrekció</h3>
+      <label class="sub">Tétel</label>
+      <input class="mono" id="corrLot" readonly style="width:100%;padding:9px;border:1px solid var(--line2);border-radius:8px;margin:4px 0 10px">
+      <label class="sub">Új mennyiség</label>
+      <input id="corrQty" style="width:100%;padding:9px;border:1px solid var(--line2);border-radius:8px;margin:4px 0 10px">
+      <label class="sub">Indok (kötelező)</label>
+      <input id="corrReason" placeholder="pl. leltári eltérés, sérülés…" style="width:100%;padding:9px;border:1px solid var(--line2);border-radius:8px;margin:4px 0 12px">
+      <div class="dprow"><button class="iconbtn" onclick="closeCorr()">Mégse</button> <button class="btn" onclick="saveCorr()">Rögzítés (naplózva)</button></div>
+    </div>
+  </div>
   <aside class="sidebar" id="sidebar">
     <div class="brand"><span class="dot">◈</span> Csinta rendszer</div>
     <div class="rolebox">
@@ -192,7 +221,7 @@ function beerkezes(){
      <div><label>Belső kód (lot)</label><input value="BA/26/5"></div>
      <div><label>Hordószám / szállítói LOT</label><input value="S/351/250184MF/A126"></div>
      <div><label>Mennyiség (kg)</label><input value="210"></div>
-     <div><label>Lejárat</label><input type="date" value="2027-12-16"></div>
+     <div><label>Lejárat (görgetős választó)</label><input class="datefld" id="dp_bevet_lejarat" readonly value="2027.12.16" onclick="openDP('dp_bevet_lejarat')"></div>
    </div>
    <h2 style="border:none;padding:14px 0 6px;font-size:13px">Áruátvételi ellenőrzés (MF / H)</h2>
    <table><tbody>
@@ -329,8 +358,8 @@ function kTab(k){
  document.querySelectorAll('#content .tab').forEach(t=>t.classList.toggle('active',t.dataset.k===k));
  const el=document.getElementById('ktab');
  if(k==="raktar"){
-   el.innerHTML=`<table><thead><tr><th>Megnevezés</th><th>Típus</th><th>Lot</th><th>Raktár</th><th style="text-align:right">Menny.</th><th style="text-align:right">Állapot</th></tr></thead><tbody>`+
-   stock.map(r=>`<tr><td>${r[0]}</td><td class="sub">${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td><td style="text-align:right;font-weight:500">${r[4]}</td><td style="text-align:right">${badge(r[6])}</td></tr>`).join("")+`</tbody></table>`;
+   el.innerHTML=`<div class="demo">Gördülő készlet: minden mozgás (gyártás, áthelyezés, eladás, selejt) automatikusan frissíti. Hiba esetén kézi korrekció — kötelező indokkal, naplózva.</div><table><thead><tr><th>Megnevezés</th><th>Típus</th><th>Lot</th><th>Raktár</th><th style="text-align:right">Menny.</th><th style="text-align:right">Állapot</th><th></th></tr></thead><tbody>`+
+   stock.map(r=>`<tr><td>${r[0]}</td><td class="sub">${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td><td style="text-align:right;font-weight:500">${r[4]}</td><td style="text-align:right">${badge(r[6])}</td><td style="text-align:right"><button class="btn sm ghost" onclick="openCorr('${r[0]}','${r[2]}','${r[4]}')">Korrekció</button></td></tr>`).join("")+`</tbody></table>`;
  }else if(k==="lot"){
    el.innerHTML=`<div style="font-size:13.5px;margin-bottom:12px"><b>Visszakövetés – hordó <span class="mono">BA/26/3</span></b><div class="sub">Bio alma velő · Dolomiti Fruits · beérkezés 2026-02-14</div></div>
    <div class="chain">
@@ -378,10 +407,10 @@ function ertekesites(){
    <div class="form">
      <div><label>Vevő</label><select><option>Kifli.hu Shop Kft.</option><option>Bellis Egészségtár Kft.</option><option>Pozsonyi Pagony Kft.</option><option>egyéni (B2C)</option></select></div>
      <div><label>Termék / kiszerelés</label><select><option>Bio alma Csinta – 15-ös doboz</option><option>– 20-as kínáló</option></select></div>
-     <div><label>Lot (scan)</label><input class="mono" value="2028.04.07"></div>
+     <div><label>Lot / lejárat (scan vagy görgetős)</label><input class="mono datefld" id="dp_ert_lot" readonly value="2028.04.07" onclick="openDP('dp_ert_lot')"></div>
      <div><label>Mennyiség</label><input value="40 db"></div>
    </div>
-   <div style="margin-top:10px"><button class="btn">Kiszállítás rögzítése</button> <button class="btn ghost" onclick="scan()">▦ Vonalkód</button></div>
+   <div style="margin-top:10px"><button class="btn">Kiszállítás rögzítése</button> <button class="btn ghost" onclick="scan()">▦ Vonalkód</button> <button class="btn ghost" onclick="invoice()">🧾 Számla (szamlazz.hu)</button></div>
  </div></div>
  <div class="panel"><h2>Utikészlet — eladás útközben (autóból a bolthoz)</h2><div class="body">
    <div class="demo">Az utikészlet a mozgó (autós) raktár. A boltnál a beolvasott termék kikerül az utikészletből és a bolthoz rendelődik eladásként.</div>
@@ -516,6 +545,29 @@ function scan(){alert("▦ QR / vonalkód beolvasás\n\nAz éles appban a telefo
 function voice(){alert("🎙 Hangbemondás\n\nPélda: „13,1 … 12,8 … 13,0” a súlymintákhoz, vagy „Málna hordó Má/26/2 bevételezve, 180 kg”.\n\nAz éles appban a beszéd szöveggé alakul, visszaigazolással.");}
 function openMenu(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show');}
 function closeMenu(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+/* ---- görgetős dátumválasztó ---- */
+let dpTarget=null, dpSel={y:2027,m:12,d:16};
+function pad(n){return String(n).padStart(2,'0');}
+function fillCol(id,from,to,cur,key){
+  const el=document.getElementById(id);let h='';
+  for(let v=from;v<=to;v++)h+=`<div class="it ${v===cur?'sel':''}" onclick="pickDP('${key}',${v},this)">${key==='y'?v:pad(v)}</div>`;
+  el.innerHTML=h;const s=el.querySelector('.sel');if(s)s.scrollIntoView({block:'center'});
+}
+function pickDP(k,v,elm){dpSel[k]=v;elm.parentNode.querySelectorAll('.it').forEach(x=>x.classList.remove('sel'));elm.classList.add('sel');}
+function openDP(id){
+  dpTarget=id;const val=(document.getElementById(id).value||'');const m=val.match(/(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})/);
+  if(m){dpSel={y:+m[1],m:+m[2],d:+m[3]};}
+  fillCol('dpY',2026,2030,dpSel.y,'y');fillCol('dpM',1,12,dpSel.m,'m');fillCol('dpD',1,31,dpSel.d,'d');
+  document.getElementById('dpModal').classList.add('show');
+}
+function applyDP(){document.getElementById(dpTarget).value=`${dpSel.y}.${pad(dpSel.m)}.${pad(dpSel.d)}`;closeDP();}
+function closeDP(){document.getElementById('dpModal').classList.remove('show');}
+/* ---- kézi korrekció ---- */
+function openCorr(name,lot,qty){document.getElementById('corrLot').value=name+' · '+lot;document.getElementById('corrQty').value=qty;document.getElementById('corrReason').value='';document.getElementById('corrModal').classList.add('show');}
+function closeCorr(){document.getElementById('corrModal').classList.remove('show');}
+function saveCorr(){const r=document.getElementById('corrReason').value.trim();if(!r){alert('Az indok kötelező.');return;}closeCorr();alert('Korrekció rögzítve és naplózva (ki – mikor – mit – miért). Az éles rendszerben ez auditnaplóba kerül.');}
+/* ---- szamlazz.hu számla ---- */
+function invoice(){alert("Számla generálása – szamlazz.hu\n\nVevő: Kifli.hu Shop Kft.\nTétel: Bio alma Csinta – 15-ös doboz · lejárat 2028.04.07 · 40 db\n\nA rendszer átküldi a szamlazz.hu-nak (Számla Agent API); ott legenerálódik a számla — a terméknévvel, LEJÁRATTAL és mennyiséggel —, és a számlaszám visszakerül az eladáshoz.");}
 renderNav();go('dashboard');
 </script>
 </body>
