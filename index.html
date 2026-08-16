@@ -157,7 +157,8 @@ const PAGES=[
  {id:"beszallitok",label:"Beszállítók",ic:"🏭"},
  {id:"ifs",label:"IFS / Minőség",ic:"✔"},
  {id:"kimutatasok",label:"Kimutatások",ic:"📊"},
- {id:"jogosultsag",label:"Jogosultságok",ic:"🔑"}
+ {id:"jogosultsag",label:"Jogosultságok",ic:"🔑"},
+ {id:"rendszer",label:"Rendszer & integrációk",ic:"🛡"}
 ];
 const ACCESS={
  admin:PAGES.map(p=>p.id),
@@ -313,12 +314,13 @@ function csomagolas(){
    <div style="margin-top:12px"><button class="btn">Csomagolás rögzítése</button> <button class="btn ghost" onclick="voice()">🎙 Súlyok bediktálása</button></div>
  </div></div>
  <div class="split">
-   <div class="panel"><h2>Melléktermék (leeső rész)</h2><div class="body">
+   <div class="panel"><h2>Félkész melléktermék (leeső rész)</h2><div class="body">
      <table><tbody>
-       <tr><td>Csintavég</td><td>2,1 kg</td><td class="sub">→ B2C webshop</td></tr>
-       <tr><td>Csinta csipet</td><td>0,9 kg</td><td class="sub">→ B2C webshop</td></tr>
+       <tr><td>Félkész (kg-ban)</td><td>3,0 kg</td><td class="sub">LAP-3402-höz köthető</td></tr>
+       <tr><td>→ Csintavég</td><td>100 g / 400 g</td><td class="sub">B2C · visszazárható tasak</td></tr>
+       <tr><td>→ Csinta csipet</td><td>100 g / 400 g</td><td class="sub">B2C · visszazárható tasak</td></tr>
      </tbody></table>
-     <div class="sub" style="margin-top:6px">Az eredeti lap-lothoz (LAP-3402) visszavezethető.</div>
+     <div class="sub" style="margin-top:6px">A szárítás/vágás utáni maradék hasznosuló félkész (nem hulladék); a tasakok is a csomagolóanyag-készletből fogynak (EPR).</div>
    </div></div>
    <div class="panel"><h2>Selejt rögzítése</h2><div class="body">
      <div class="form">
@@ -407,6 +409,7 @@ function ertekesites(){
    <div class="form">
      <div><label>Vevő</label><select><option>Kifli.hu Shop Kft.</option><option>Bellis Egészségtár Kft.</option><option>Pozsonyi Pagony Kft.</option><option>egyéni (B2C)</option></select></div>
      <div><label>Termék / kiszerelés</label><select><option>Bio alma Csinta – 15-ös doboz</option><option>– 20-as kínáló</option></select></div>
+     <div class="full"><label>Ár (vevői ár, ha van; egyébként csatorna-ár)</label><div style="padding:8px 10px;border:1px solid var(--line2);border-radius:8px;font-size:13.5px"><b>1 190 Ft/db</b> — egyedi vevői ár <span class="sub">· csatorna-ár: 1 250 Ft · eltérés −5%</span></div></div>
      <div><label>Lot / lejárat (scan vagy görgetős)</label><input class="mono datefld" id="dp_ert_lot" readonly value="2028.04.07" onclick="openDP('dp_ert_lot')"></div>
      <div><label>Mennyiség</label><input value="40 db"></div>
    </div>
@@ -479,13 +482,9 @@ function kimutatasok(){
    <div class="card"><div class="k">Selejt (hó)</div><div class="v">2,3%</div></div>
  </div>
  <div class="split">
-   <div class="panel"><h2>Csatornánkénti eladás (hó)</h2><table><tbody>
-     <tr><td>Biobolt</td><td style="text-align:right">7 900 db</td><td class="sub">+9%</td></tr>
-     <tr><td>Delikátesz / prémium</td><td style="text-align:right">4 200 db</td><td class="sub">+15%</td></tr>
-     <tr><td>Kifli.hu</td><td style="text-align:right">3 100 db</td><td class="sub">+22%</td></tr>
-     <tr><td>Egyéni / waldorf</td><td style="text-align:right">1 900 db</td><td class="sub">+3%</td></tr>
-     <tr><td>Kávézók / mozik · külföld</td><td style="text-align:right">1 300 db</td><td class="sub">–4%</td></tr>
-   </tbody></table></div>
+   <div class="panel"><h2>Csatornánkénti eladás (hó) — vizuális</h2><div class="body">
+     ${[["Biobolt","7 900 db",100,"+9%"],["Delikátesz / prémium","4 200 db",53,"+15%"],["Kifli.hu","3 100 db",39,"+22%"],["Egyéni / waldorf","1 900 db",24,"+3%"],["Kávézók / mozik · külföld","1 300 db",16,"–4%"]].map(x=>`<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span>${x[0]}</span><span class="sub">${x[1]} · ${x[3]}</span></div><div style="height:14px;background:var(--accent-bg);border-radius:7px"><div style="height:100%;width:${x[2]}%;background:var(--accent);border-radius:7px"></div></div></div>`).join("")}
+   </div></div>
    <div class="panel"><h2>EPR + tömegmérleg</h2><div class="body"><div class="kv">
      <div class="lbl">Doboz (hó)</div><div>3 240 db</div>
      <div class="lbl">Fólia (hó)</div><div>41,2 kg</div>
@@ -518,7 +517,27 @@ function jogosultsag(){
  rows.map(r=>`<tr><td style="text-align:left">${r[0]}</td>`+r.slice(1).map(v=>`<td style="text-align:center">${c(v)}</td>`).join("")+`</tr>`).join("")+`</tbody></table></div>`;
 }
 
-const SCREENS={dashboard,beerkezes,gyartas,csomagolas,keszlet,rendelesek,ertekesites,beszallitok,ifs,kimutatasok,jogosultsag};
+function rendszer(){
+ return `<div class="demo">A rendszer működése: integrációk állapota, biztonsági mentés és adatbiztonság (admin nézet).</div>
+ <div class="panel"><h2>Integrációk (fokozatos bekötés, kapcsolóval)</h2><table><thead><tr><th>Rendszer</th><th>Szerep</th><th style="text-align:right">Állapot</th></tr></thead><tbody>
+   <tr><td>szamlazz.hu</td><td class="sub">számlagenerálás (mi táplálunk)</td><td style="text-align:right"><span class="badge b-ok">bekötve</span></td></tr>
+   <tr><td>WooCommerce webshop</td><td class="sub">rendelés be + státusz vissza</td><td style="text-align:right"><span class="badge b-warn">teszt</span></td></tr>
+   <tr><td>Szárítógép (KINKAI Modbus)</td><td class="sub">helyi monitor + riasztás</td><td style="text-align:right"><span class="badge b-warn">teszt</span></td></tr>
+   <tr><td>CRM</td><td class="sub">vevőadat + kapcsolattartás</td><td style="text-align:right"><span class="badge b-gray">később</span></td></tr>
+ </tbody></table><div class="sub" style="padding:8px 15px 14px">A mi rendszerünk a központi „igazságforrás". Minden integráció külön kapcsolható és tesztelhető; a kézi felülírás végig megmarad; ha egy külső rendszer kiesik, a mienk működik tovább.</div></div>
+ <div class="split">
+   <div class="panel"><h2>Biztonsági mentés + megőrzés</h2><div class="body"><div class="kv">
+     <div class="lbl">Napi mentés</div><div>03:00 · titkosított ✔</div>
+     <div class="lbl">Cél</div><div>Céges Google Drive <span class="sub">(átállítható)</span></div>
+     <div class="lbl">Megőrzés (adat)</div><div>lejárat + 1 év</div>
+     <div class="lbl">Visszaállítás-teszt</div><div>2026-08-01 · sikeres</div>
+   </div></div></div>
+   <div class="panel"><h2>Adatbiztonság</h2><div class="body">
+     ${["HTTPS/TLS mindenhol","Kétfaktoros hitelesítés","Jogosultság + auditnapló","Titkosítás nyugalmi állapotban","API-kulcsok titok-tárolóban","Szárító Modbus elkülönített hálózaton"].map(x=>`<div class="row"><div class="g">${x}</div><span class="badge b-ok">aktív</span></div>`).join("")}
+   </div></div>
+ </div>`;
+}
+const SCREENS={dashboard,beerkezes,gyartas,csomagolas,keszlet,rendelesek,ertekesites,beszallitok,ifs,kimutatasok,jogosultsag,rendszer};
 
 function renderNav(){
  const al=ACCESS[role];
